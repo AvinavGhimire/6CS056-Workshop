@@ -12,9 +12,20 @@ class CourseController extends Controller
 {
     public function index(Request $request)
     {
-        $courses = $request->user()->role === 'admin'
-            ? Course::latest()->get()
-            : $request->user()->courses()->latest()->get();
+        $user = $request->user();
+        $query = $user->role === 'admin'
+            ? Course::query()
+            : $user->courses();
+
+        if ($request->filled('search')) {
+            $query->where('name', 'like', '%' . $request->search . '%');
+        }
+
+        $courses = $query->latest()->get();
+
+        if ($request->ajax()) {
+            return response()->json($courses, 200);
+        }
 
         return view('course.list', [
             'courses' => $courses,
@@ -66,11 +77,22 @@ class CourseController extends Controller
             ->with('success', 'Course updated successfully!');
     }
 
-    public function destroy(Course $course)
+    public function delete(Course $course)
+    {
+        Gate::authorize('manage-course', $course);
+
+        return view('course.partials.delete-confirmation', compact('course'));
+    }
+
+    public function destroy(Request $request, Course $course)
     {
         Gate::authorize('manage-course', $course);
 
         $course->delete();
+
+        if ($request->ajax()) {
+            return response()->noContent();
+        }
 
         return redirect()
             ->route('courses.index')
