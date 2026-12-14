@@ -12,7 +12,7 @@ class WebPagesTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_the_student_list_page_shows_students(): void
+    public function test_the_student_list_page_loads_without_server_rendered_students(): void
     {
         $user = User::factory()->create();
         $student = Student::factory()->create();
@@ -20,7 +20,8 @@ class WebPagesTest extends TestCase
         $this->actingAs($user)
             ->get('/students')
             ->assertOk()
-            ->assertSee($student->name);
+            ->assertSee('student-table-body', false)
+            ->assertDontSee($student->name);
     }
 
     public function test_the_course_list_page_shows_courses(): void
