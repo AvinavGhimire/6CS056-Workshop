@@ -5,13 +5,26 @@ namespace App\Http\Controllers;
 use App\Http\Requests\Student\StoreStudentRequest;
 use App\Http\Requests\Student\UpdateStudentRequest;
 use App\Models\Student;
+use Illuminate\Http\Request;
 
 class StudentController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
+        $query = Student::query();
+
+        if ($request->filled('search')) {
+            $query->where('name', 'like', '%' . $request->search . '%');
+        }
+
+        $students = $query->latest()->get();
+
+        if ($request->ajax()) {
+            return response()->json($students, 200);
+        }
+
         return view('student.list', [
-            'students' => Student::all(),
+            'students' => $students,
         ]);
     }
 
@@ -48,9 +61,18 @@ class StudentController extends Controller
             ->with('success', 'Student updated successfully!');
     }
 
-    public function destroy(Student $student)
+    public function delete(Student $student)
+    {
+        return view('student.partials.delete-confirmation', compact('student'));
+    }
+
+    public function destroy(Request $request, Student $student)
     {
         $student->delete();
+
+        if ($request->ajax()) {
+            return response()->noContent();
+        }
 
         return redirect()
             ->route('students.index')

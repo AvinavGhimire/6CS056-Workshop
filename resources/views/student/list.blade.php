@@ -7,6 +7,8 @@
 
     <a href="{{ route('students.create') }}">Create Student</a>
 
+    <x-searchbar id="search" placeholder="Search students..." />
+
     <table border="1" cellpadding="10">
         <thead>
             <tr>
@@ -28,15 +30,14 @@
                         <a href="{{ route('students.show', $student) }}">View</a>
                         <a href="{{ route('students.edit', $student) }}">Edit</a>
 
-                        <form
-                            action="{{ route('students.destroy', $student) }}"
-                            method="POST"
-                            style="display:inline"
+                        <button
+                            type="button"
+                            class="btn btn-danger"
+                            data-id="{{ $student->id }}"
+                            onclick="openDeleteModal(this)"
                         >
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit">Delete</button>
-                        </form>
+                            Delete
+                        </button>
                     </td>
                 </tr>
             @empty
@@ -46,4 +47,11 @@
             @endforelse
         </tbody>
     </table>
+
+    <x-modal id="student-modal" />
 @endsection
+
+@push('scripts')
+    <script src="{{ asset('js/resource-table.js') }}"></script>
+    <script src="{{ asset('js/students.js') }}"></script>
+@endpush
