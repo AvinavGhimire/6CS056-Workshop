@@ -3,54 +3,31 @@
 @section('title', 'Courses')
 
 @section('content')
-    <h1>Courses</h1>
-
-    <a href="{{ route('courses.create') }}">Create Course</a>
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5">
+        <div>
+            <h1 class="text-2xl font-bold text-slate-900">All Courses</h1>
+            <p class="text-sm text-slate-500 mt-0.5">Manage and track your courses</p>
+        </div>
+        <a
+            href="{{ route('courses.create') }}"
+            class="text-sm font-medium text-slate-700 hover:text-blue-600 transition"
+        >
+            + Create Course
+        </a>
+    </div>
 
     <x-searchbar id="search" placeholder="Search courses..." />
 
-    <table border="1" cellpadding="10">
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Name</th>
-                <th>Duration</th>
-                <th>Fee</th>
-                <th>Difficulty</th>
-                <th>Active</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
-        <tbody>
-            @forelse($courses as $course)
-                <tr>
-                    <td>{{ $course->id }}</td>
-                    <td>{{ $course->name }}</td>
-                    <td>{{ $course->duration }}</td>
-                    <td>{{ number_format($course->fee, 2) }}</td>
-                    <td>{{ $course->difficulty }}</td>
-                    <td>{{ $course->is_active ? 'Yes' : 'No' }}</td>
-                    <td>
-                        <a href="{{ route('courses.show', $course) }}">View</a>
-                        <a href="{{ route('courses.edit', $course) }}">Edit</a>
-
-                        <button
-                            type="button"
-                            class="btn btn-danger"
-                            data-id="{{ $course->id }}"
-                            onclick="openDeleteModal(this)"
-                        >
-                            Delete
-                        </button>
-                    </td>
-                </tr>
-            @empty
-                <tr>
-                    <td colspan="7">No courses found.</td>
-                </tr>
-            @endforelse
-        </tbody>
-    </table>
+    <div id="resource-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        @forelse($courses as $course)
+            <x-course-card :course="$course" />
+        @empty
+            <div class="col-span-full rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center">
+                <h3 class="text-base font-semibold text-slate-900">No courses found</h3>
+                <p class="text-sm text-slate-500 mt-1">Create a new course or try a different search term.</p>
+            </div>
+        @endforelse
+    </div>
 
     <x-modal id="course-modal" />
 @endsection

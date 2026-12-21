@@ -4,12 +4,12 @@ function escapeHtml(value) {
     return div.innerHTML;
 }
 
-function initResourceTable({ resourcePath, modalId, colspan, emptyTitle, emptySubtitle, renderRow }) {
+function initResourceTable({ resourcePath, modalId, emptyTitle, emptySubtitle, renderCard }) {
     const modal = document.getElementById(modalId);
     const modalTitle = modal.querySelector('.modal-header h2');
     const modalBody = modal.querySelector('.modal-body');
     const searchInput = document.getElementById('search');
-    const tbody = document.querySelector('table tbody');
+    const grid = document.getElementById('resource-grid');
 
     let controller = null;
     let timeoutId;
@@ -27,7 +27,7 @@ function initResourceTable({ resourcePath, modalId, colspan, emptyTitle, emptySu
             }
             modalBody.innerHTML = await response.text();
         } catch {
-            modalBody.innerHTML = '<p>Failed to load content.</p>';
+            modalBody.innerHTML = '<p class="text-red-600">Failed to load content.</p>';
         }
     };
 
@@ -54,8 +54,8 @@ function initResourceTable({ resourcePath, modalId, colspan, emptyTitle, emptySu
             }
 
             document
-                .querySelector(`tbody button[data-id="${id}"]`)
-                ?.closest('tr')
+                .querySelector(`#resource-grid button[data-id="${id}"]`)
+                ?.closest('.resource-card')
                 ?.remove();
 
             modal.classList.remove('open');
@@ -74,28 +74,18 @@ function initResourceTable({ resourcePath, modalId, colspan, emptyTitle, emptySu
         }
     });
 
-    function renderTable(items) {
-        tbody.innerHTML = '';
-
+    function renderGrid(items) {
         if (items.length === 0) {
-            tbody.innerHTML = `
-                <tr>
-                    <td colspan="${colspan}">
-                        <div class="empty-state">
-                            <h3>${escapeHtml(emptyTitle)}</h3>
-                            <p>${escapeHtml(emptySubtitle)}</p>
-                        </div>
-                    </td>
-                </tr>
+            grid.innerHTML = `
+                <div class="col-span-full rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center">
+                    <h3 class="text-base font-semibold text-slate-900">${escapeHtml(emptyTitle)}</h3>
+                    <p class="text-sm text-slate-500 mt-1">${escapeHtml(emptySubtitle)}</p>
+                </div>
             `;
             return;
         }
 
-        items.forEach((item) => {
-            const row = document.createElement('tr');
-            row.innerHTML = renderRow(item, escapeHtml);
-            tbody.appendChild(row);
-        });
+        grid.innerHTML = items.map((item) => renderCard(item, escapeHtml)).join('');
     }
 
     async function searchRequest() {
@@ -120,7 +110,7 @@ function initResourceTable({ resourcePath, modalId, colspan, emptyTitle, emptySu
             }
 
             const items = await response.json();
-            renderTable(items);
+            renderGrid(items);
         } catch (error) {
             if (error.name === 'AbortError') {
                 return;

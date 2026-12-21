@@ -3,50 +3,31 @@
 @section('title', 'Students')
 
 @section('content')
-    <h1>Students</h1>
-
-    <a href="{{ route('students.create') }}">Create Student</a>
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5">
+        <div>
+            <h1 class="text-2xl font-bold text-slate-900">All Students</h1>
+            <p class="text-sm text-slate-500 mt-0.5">Manage and track your students</p>
+        </div>
+        <a
+            href="{{ route('students.create') }}"
+            class="text-sm font-medium text-slate-700 hover:text-blue-600 transition"
+        >
+            + Create Student
+        </a>
+    </div>
 
     <x-searchbar id="search" placeholder="Search students..." />
 
-    <table border="1" cellpadding="10">
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Name</th>
-                <th>Email</th>
-                <th>Phone</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
-        <tbody>
-            @forelse($students as $student)
-                <tr>
-                    <td>{{ $student->id }}</td>
-                    <td>{{ $student->name }}</td>
-                    <td>{{ $student->email }}</td>
-                    <td>{{ $student->phone }}</td>
-                    <td>
-                        <a href="{{ route('students.show', $student) }}">View</a>
-                        <a href="{{ route('students.edit', $student) }}">Edit</a>
-
-                        <button
-                            type="button"
-                            class="btn btn-danger"
-                            data-id="{{ $student->id }}"
-                            onclick="openDeleteModal(this)"
-                        >
-                            Delete
-                        </button>
-                    </td>
-                </tr>
-            @empty
-                <tr>
-                    <td colspan="5">No students found.</td>
-                </tr>
-            @endforelse
-        </tbody>
-    </table>
+    <div id="resource-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        @forelse($students as $student)
+            <x-student-card :student="$student" />
+        @empty
+            <div class="col-span-full rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center">
+                <h3 class="text-base font-semibold text-slate-900">No students found</h3>
+                <p class="text-sm text-slate-500 mt-1">Create a new student or try a different search term.</p>
+            </div>
+        @endforelse
+    </div>
 
     <x-modal id="student-modal" />
 @endsection
