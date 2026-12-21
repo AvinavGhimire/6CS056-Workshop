@@ -3,28 +3,29 @@
 @section('title', 'Login')
 
 @section('content')
-    <h1>Login</h1>
+    <div class="w-full max-w-md mx-auto bg-white rounded-lg border border-gray-200 shadow-sm p-6 mt-4">
+        <h1 class="text-2xl font-bold text-gray-900 mb-6">Login</h1>
 
-    @include('partials.errors')
+        @include('partials.errors')
 
-    <form action="{{ route('login.post') }}" method="POST">
-        @csrf
+        <form action="{{ route('login.post') }}" method="POST" class="space-y-4">
+            @csrf
 
-        <div>
-            <label for="email">Email</label>
-            <input type="email" id="email" name="email" value="{{ old('email') }}" required>
-        </div>
-        <br>
+            <x-form-input name="email" label="Email" type="email" required />
 
-        <div>
-            <label for="password">Password</label>
-            <input type="password" id="password" name="password" required>
-        </div>
-        <br>
+            <x-form-input name="password" label="Password" type="password" required />
 
-        <button type="submit">Login</button>
-    </form>
+            <button
+                type="submit"
+                class="w-full rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 transition cursor-pointer"
+            >
+                Login
+            </button>
+        </form>
 
-    <br>
-    <p>Don't have an account? <a href="{{ route('register') }}">Register here</a></p>
+        <p class="mt-5 text-center text-sm text-gray-600">
+            Don't have an account?
+            <a href="{{ route('register') }}" class="font-medium text-blue-600 hover:underline">Register here</a>
+        </p>
+    </div>
 @endsection

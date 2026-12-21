@@ -3,70 +3,45 @@
 @section('title', 'Edit Student')
 
 @section('content')
-    <h1>Edit Student</h1>
+    <div class="w-full max-w-2xl mx-auto bg-white rounded-lg border border-gray-200 shadow-sm p-6">
+        <h1 class="text-2xl font-bold text-gray-900 mb-6">Edit Student</h1>
 
-    @include('partials.errors')
+        @include('partials.errors')
 
-    <form action="{{ route('students.update', $student) }}" method="POST">
-        @csrf
-        @method('PUT')
+        <form action="{{ route('students.update', $student) }}" method="POST" class="space-y-4">
+            @csrf
+            @method('PUT')
 
-        <div>
-            <label for="name">Name</label>
-            <input
-                type="text"
-                id="name"
-                name="name"
-                value="{{ old('name', $student->name) }}"
-            >
-        </div>
-        <br>
+            <x-form-input name="name" label="Name" :value="$student->name" />
 
-        <div>
-            <label for="email">Email</label>
-            <input
-                type="email"
-                id="email"
-                name="email"
-                value="{{ old('email', $student->email) }}"
-            >
-        </div>
-        <br>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <x-form-input name="email" label="Email" type="email" :value="$student->email" />
+                <x-form-input name="phone" label="Phone" :value="$student->phone" />
+            </div>
 
-        <div>
-            <label for="phone">Phone</label>
-            <input
-                type="text"
-                id="phone"
-                name="phone"
-                value="{{ old('phone', $student->phone) }}"
-            >
-        </div>
-        <br>
+            <x-form-textarea name="address" label="Address" :value="$student->address" />
 
-        <div>
-            <label for="address">Address</label>
-            <textarea
-                id="address"
-                name="address"
-            >{{ old('address', $student->address) }}</textarea>
-        </div>
-        <br>
-
-        <div>
-            <label for="date_of_birth">Date of Birth</label>
-            <input
-                type="date"
-                id="date_of_birth"
+            <x-form-input
                 name="date_of_birth"
-                value="{{ old('date_of_birth', $student->date_of_birth?->format('Y-m-d')) }}"
-            >
-        </div>
-        <br>
+                label="Date of Birth"
+                type="date"
+                :value="$student->date_of_birth?->format('Y-m-d')"
+            />
 
-        <button type="submit">Update Student</button>
-    </form>
-
-    <br>
-    <a href="{{ route('students.index') }}">Back to Students</a>
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-4">
+                <button
+                    type="submit"
+                    class="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 transition cursor-pointer"
+                >
+                    Update Student
+                </button>
+                <a
+                    href="{{ route('students.index') }}"
+                    class="text-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 transition"
+                >
+                    Back to Students
+                </a>
+            </div>
+        </form>
+    </div>
 @endsection
